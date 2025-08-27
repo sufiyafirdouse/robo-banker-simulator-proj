@@ -1,0 +1,614 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <title>Bush Bank - Robo Banker Simulator</title>
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <link href="https://fonts.googleapis.com/css2?family=Orbitron&family=Quicksand&display=swap" rel="stylesheet" />
+  <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+  <style>
+    :root {
+      /* Dark Mode Colors (Default) */
+      --bg-gradient: linear-gradient(135deg, #2c3e50, #3498db, #2980b9);
+      --text-color: #e0e0e0;
+      --header-bg: #7f5af0;
+      --header-shadow: #4b00ff;
+      --container-bg: rgba(20, 20, 35, 0.85);
+      --container-shadow: #7f5af0aa;
+      --input-bg: #2c3e50;
+      --input-shadow: #4b00ffaa;
+      --button-bg: #7f5af0;
+      --button-hover-bg: #6a42db;
+      --button-shadow: #7f5af0cc;
+      --card-gradient: linear-gradient(135deg, #3a0ca3, #720026);
+      --ai-chat-bg: rgba(50, 50, 70, 0.6);
+      --ai-chat-border: #4b00ffaa;
+      --theme-toggle-bg: #fff;
+      --theme-toggle-color: #7f5af0;
+    }
+
+    body.light-mode {
+      /* Light Mode Colors - UPDATED */
+      --bg-gradient: linear-gradient(135deg, #e6e6fa, #d8bfd8); /* Lavender Background */
+      --text-color: #4b0082; /* Indigo */
+      --header-bg: #DDA0DD; /* Plum */
+      --header-shadow: #8A2BE2;
+      --container-bg: rgba(255, 255, 255, 0.9);
+      --container-shadow: #DDA0DDaa;
+      --input-bg: #f5eef5;
+      --input-shadow: #DDA0DDaa;
+      --button-bg: #DDA0DD; /* Plum */
+      --button-hover-bg: #c488c4; /* Darker Plum */
+      --button-shadow: #DDA0DDcc;
+      --card-gradient: linear-gradient(135deg, #e7b7e7, #DDA0DD);
+      --ai-chat-bg: rgba(245, 235, 245, 0.7);
+      --ai-chat-border: #DDA0DDaa;
+      --theme-toggle-bg: #DDA0DD;
+      --theme-toggle-color: #fff;
+    }
+    
+    body {
+      margin: 0;
+      font-family: 'Quicksand', sans-serif;
+      background: var(--bg-gradient);
+      color: var(--text-color);
+      overflow-x: hidden;
+      transition: background 0.5s, color 0.5s;
+    }
+    header {
+      background: var(--header-bg);
+      padding: 20px;
+      text-align: center;
+      font-size: 2em;
+      font-family: 'Orbitron', sans-serif;
+      letter-spacing: 3px;
+      text-shadow: 1px 1px 5px var(--header-shadow);
+      color: #f0f0f0;
+      box-shadow: 0 4px 15px var(--button-shadow);
+      display: flex;
+      justify-content: center;
+      align-items: center;
+      position: relative;
+      font-weight: bold;
+    }
+    h2, h3 {
+      font-weight: bold;
+    }
+    #theme-toggle {
+        position: absolute;
+        right: 20px;
+        top: 50%;
+        transform: translateY(-50%);
+        padding: 8px 12px;
+        font-size: 0.7em;
+        font-family: 'Quicksand', sans-serif;
+        background-color: var(--theme-toggle-bg);
+        color: var(--theme-toggle-color);
+        border: 1px solid var(--theme-toggle-color);
+        border-radius: 10px;
+        cursor: pointer;
+    }
+    .container {
+      padding: 20px;
+      max-width: 600px;
+      margin: 40px auto;
+      background-color: var(--container-bg);
+      border-radius: 25px;
+      box-shadow: 0 0 25px var(--container-shadow);
+      color: var(--text-color);
+      transition: background-color 0.5s, box-shadow 0.5s;
+    }
+    input, button, select, textarea {
+      width: 100%;
+      padding: 12px;
+      margin: 10px 0;
+      border: none;
+      border-radius: 12px;
+      font-size: 1em;
+      font-weight: 600;
+      font-family: 'Quicksand', sans-serif;
+      transition: background-color 0.3s ease;
+      box-sizing: border-box;
+    }
+    button:disabled {
+        background-color: #999;
+        cursor: not-allowed;
+    }
+    .secondary-btn {
+      background-color: transparent !important;
+      color: var(--button-bg) !important;
+      border: 1px solid var(--button-bg);
+      box-shadow: none !important;
+    }
+    .secondary-btn:hover:not(:disabled) {
+      background-color: var(--button-hover-bg) !important;
+      color: #f0f0f0 !important;
+    }
+    input, textarea, select {
+      background-color: var(--input-bg);
+      color: var(--text-color);
+      box-shadow: inset 0 0 8px var(--input-shadow);
+    }
+    input::placeholder, textarea::placeholder {
+      color: #888;
+      font-weight: 400;
+    }
+    button {
+      background-color: var(--button-bg);
+      color: #f0f0f0;
+      cursor: pointer;
+      box-shadow: 0 4px 15px var(--button-shadow);
+    }
+    button:hover:not(:disabled) {
+      background-color: var(--button-hover-bg);
+      box-shadow: 0 6px 20px var(--button-hover-bg);
+    }
+    #ai-chat {
+      margin-top: 20px;
+      background-color: var(--ai-chat-bg);
+      border: 1px solid var(--ai-chat-border);
+      padding: 15px;
+      border-radius: 15px;
+      height: 120px;
+      overflow-y: auto;
+      font-size: 0.95em;
+      line-height: 1.3;
+      color: var(--text-color);
+    }
+    #ai-chat div:nth-child(odd) {
+      color: var(--button-bg);
+      font-weight: bold;
+    }
+    #card {
+      background: var(--card-gradient);
+      color: white;
+      border-radius: 20px;
+      padding: 25px;
+      text-align: left;
+      margin-top: 30px;
+      box-shadow: 0 0 30px var(--container-shadow);
+      font-family: 'Orbitron', sans-serif;
+      letter-spacing: 1.5px;
+    }
+    #card h3 {
+      margin: 0 0 15px 0;
+      font-size: 1.4em;
+      border-bottom: 2px solid #eee;
+      padding-bottom: 8px;
+    }
+    #card p { margin: 7px 0; font-size: 1em; }
+    #barChartContainer { margin-top: 35px; display: none; }
+    #scannerAnimation { display: none; margin-top: 20px; text-align: center; color: var(--button-bg); font-weight: bold; font-family: 'Orbitron', sans-serif; }
+    #scannerAnimation p { margin-top: 8px; font-size: 1.1em; }
+    .scanner-box { width: 100%; max-width: 400px; height: 30px; margin: 10px auto 5px; background: var(--input-bg); border-radius: 15px; overflow: hidden; box-shadow: 0 0 15px var(--container-shadow) inset; position: relative; }
+    .scanner-bar { height: 100%; width: 80px; background: linear-gradient(90deg, transparent, var(--button-bg), transparent); position: absolute; left: -80px; animation: scanMove 3s linear forwards; }
+    #card-lock-status { color: #ff4d4d; font-weight: bold; text-align: center; margin-top: 5px; }
+    @keyframes scanMove { 0% { left: -80px; } 100% { left: 100%; } }
+  </style>
+</head>
+<body>
+  <header>
+    🤖 Bush Bank
+    <button id="theme-toggle">Toggle Theme</button>
+  </header>
+  
+  <div class="container" id="main-container">
+    <div id="account-section">
+      <h2>Create Account</h2>
+      <input type="text" id="name" placeholder="Enter Name" />
+      <input type="password" id="pin" placeholder="Create 4-digit PIN" />
+      <button onclick="createAccount()">Create</button>
+    </div>
+
+    <div id="login-section" style="display:none;">
+      <h2>Login</h2>
+      <input type="text" id="loginName" placeholder="Enter Name" />
+      <input type="password" id="loginPin" placeholder="Enter PIN" />
+      <button onclick="login()">Login</button>
+      <button onclick="forgotPin()" class="secondary-btn">Forgot PIN? / Reset Account</button>
+    </div>
+
+    <div id="bank-section" style="display:none;">
+      <h2>Account Dashboard</h2>
+      <p id="welcomeMsg"></p>
+      <button onclick="checkBalance()">💰 Balance</button>
+      <button onclick="deposit()">📥 Deposit</button>
+      <button onclick="withdraw()">📤 Withdraw</button>
+      <button onclick="loan()">🏦 Loan</button>
+      <button onclick="printStatement()">🧾 Print Statement</button>
+      <button onclick="downloadReceipt()">🧾 Download Receipt</button>
+      <button onclick="startAssistant()">🤖 Ask AI Assistant</button>
+      <button onclick="showFDCalculator()">📊 FD/RD Calculator</button>
+      <button id="show-card-btn" onclick="showCard()">💳 Show Virtual Debit Card</button>
+      <div id="card-lock-status"></div>
+      <button id="use-token-btn" onclick="useGameToken()" style="display:none;">🔑 Use Game Token to Unlock Card</button>
+      <button onclick="scanDocument()">📠 Scan Document</button>
+      <button onclick="scanQRCode()">📲 Scan QR Code for Payment</button>
+      <button onclick="showBalanceQR()">📊 Show Balance QR</button>
+      <button onclick="showBarChart()">📈 Show Bar Chart</button>
+      <button onclick="showGames()">🎮 Games Center</button>
+
+      <div id="ai-chat"></div>
+
+      <div id="fd-section" style="display:none;">
+        <h3>FD/RD Calculator</h3>
+        <select id="fdType">
+          <option value="FD">Fixed Deposit</option>
+          <option value="RD">Recurring Deposit</option>
+        </select>
+        <input type="number" id="fdAmount" placeholder="Enter amount" />
+        <input type="number" id="fdYears" placeholder="Enter years" />
+        <input type="number" id="fdRate" placeholder="Interest rate %" />
+        <button onclick="calculateFD()">Calculate</button>
+        <p id="fdResult"></p>
+      </div>
+
+      <div id="card" style="display:none;">
+        <h3>Bush Bank - Virtual Debit Card</h3>
+        <p>👤 <strong id="cardName">Name</strong></p>
+        <p>💳 9876 4321 1234 5678</p>
+        <p>🕒 Expiry: 12/30</p>
+        <p>🏦 Type: Platinum</p>
+      </div>
+
+      <div id="scannerAnimation" style="display:none;">
+        <div class="scanner-box">
+          <div class="scanner-bar"></div>
+        </div>
+        <p>📠 Scanning document...</p>
+      </div>
+
+      <div id="barChartContainer">
+        <h3>📊 Your Financial Activity</h3>
+        <canvas id="barChart" width="400" height="300"></canvas>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    let account = {};
+    let isLoggedIn = false;
+    let lastReceipt = null;
+    const MAX_PIN_ATTEMPTS = 5;
+
+    function speak(text) {
+      try {
+        const utterance = new SpeechSynthesisUtterance(text);
+        speechSynthesis.speak(utterance);
+      } catch (e) {
+        console.error("Speech synthesis not supported or failed:", e);
+      }
+    }
+
+    function createAccount() {
+      const name = document.getElementById("name").value.trim();
+      const pin = document.getElementById("pin").value.trim();
+      if (name && pin.length === 4 && /^\d{4}$/.test(pin)) {
+        const newAccount = { name, pin, balance: 0, transactions: [], pinAttempts: 0, hasGameToken: false };
+        localStorage.setItem("bushBankAccount", JSON.stringify(newAccount));
+        speak(`Account created for ${name}`);
+        alert("Account Created Successfully. Please Login.");
+        document.getElementById("account-section").style.display = "none";
+        document.getElementById("login-section").style.display = "block";
+      } else {
+        alert("Please enter valid name and 4-digit numeric PIN");
+      }
+    }
+
+    function login() {
+      const name = document.getElementById("loginName").value.trim();
+      const pin = document.getElementById("loginPin").value.trim();
+      const savedAccount = JSON.parse(localStorage.getItem("bushBankAccount"));
+      if (savedAccount && name === savedAccount.name && pin === savedAccount.pin) {
+        account = savedAccount;
+        if (account.pinAttempts === undefined) account.pinAttempts = 0;
+        if (account.hasGameToken === undefined) account.hasGameToken = false;
+        
+        isLoggedIn = true;
+        speak(`Welcome back ${name}`);
+        document.getElementById("login-section").style.display = "none";
+        document.getElementById("bank-section").style.display = "block";
+        document.getElementById("welcomeMsg").innerText = `Hello, ${name}`;
+        updateCardButtonState();
+      } else {
+        alert("Invalid name or PIN");
+      }
+    }
+
+    function forgotPin() {
+      const isConfirmed = confirm("Are you sure you want to reset your account? All your data (balance, transactions) will be permanently lost and you will return to the account creation screen.");
+      if (isConfirmed) {
+        localStorage.removeItem("bushBankAccount");
+        location.reload();
+        speak("Account has been reset. Please create a new account.");
+      }
+    }
+    
+    function updateAccountData() {
+        if(isLoggedIn) {
+            localStorage.setItem("bushBankAccount", JSON.stringify(account));
+        }
+    }
+
+    function checkBalance() {
+      speak(`Your balance is ₹${account.balance}`);
+      alert(`Balance: ₹${account.balance}`);
+    }
+
+    function deposit() {
+      let amt = prompt("Enter deposit amount:");
+      amt = parseInt(amt);
+      if (!isNaN(amt) && amt > 0) {
+        account.balance += amt;
+        const transaction = { type: "Deposit", amount: amt, date: new Date(), balance: account.balance };
+        account.transactions.push(transaction);
+        lastReceipt = transaction;
+        updateAccountData();
+        if (document.getElementById("barChartContainer").style.display === "block") { renderBarChart(); }
+        speak(`You have deposited ₹${amt}. Your new balance is ₹${account.balance}.`);
+        alert(`₹${amt} deposited. New balance: ₹${account.balance}`);
+      } else {
+        alert("Invalid amount");
+      }
+    }
+
+    function withdraw() {
+      let amt = prompt("Enter withdraw amount:");
+      amt = parseInt(amt);
+      if (!isNaN(amt) && amt > 0 && amt <= account.balance) {
+        account.balance -= amt;
+        const transaction = { type: "Withdraw", amount: amt, date: new Date(), balance: account.balance };
+        account.transactions.push(transaction);
+        lastReceipt = transaction;
+        updateAccountData();
+        if (document.getElementById("barChartContainer").style.display === "block") { renderBarChart(); }
+        speak(`You have withdrawn ₹${amt}. Your remaining balance is ₹${account.balance}.`);
+        alert(`₹${amt} withdrawn. Remaining balance: ₹${account.balance}`);
+      } else {
+        alert("Insufficient funds or invalid amount");
+      }
+    }
+
+    function loan() {
+      let amt = prompt("Enter loan amount:");
+      amt = parseInt(amt);
+      if (!isNaN(amt) && amt > 0) {
+          const transaction = { type: "Loan", amount: amt, date: new Date(), balance: account.balance };
+          account.transactions.push(transaction);
+          updateAccountData();
+          if (document.getElementById("barChartContainer").style.display === "block") { renderBarChart(); }
+          speak(`Loan of ₹${amt} is under processing.`);
+          alert(`Your loan request for ₹${amt} has been submitted.`);
+      } else {
+          alert("Invalid loan amount.");
+      }
+    }
+
+    function printStatement() {
+      const win = window.open('', '', 'width=400,height=500');
+      let transactionHTML = account.transactions.map(tx => 
+        `<p>${new Date(tx.date).toLocaleDateString()}: ${tx.type} - ₹${tx.amount}</p>`
+      ).join('');
+
+      win.document.write(`
+        <html><head><title>Bush Bank Statement</title><link href="https://fonts.googleapis.com/css2?family=Quicksand&display=swap" rel="stylesheet" /><style>body{font-family:'Quicksand',sans-serif;background:#fdf5f7;color:#444;padding:20px}h1,h3{font-weight:bold}h1{color:#8A2BE2;text-align:center;border-bottom:2px solid #8A2BE2;padding-bottom:10px}p{font-size:1.1em;margin:8px 0;border-bottom:1px solid #ddd;padding-bottom:6px}</style></head>
+          <body><h1>🧾 Bush Bank Statement</h1><p><strong>Name:</strong> ${account.name}</p><p><strong>Final Balance:</strong> ₹${account.balance}</p><hr><h3>Transactions:</h3>${transactionHTML || '<p>No transactions found.</p>'}</body></html>`);
+      win.document.close();
+      win.focus();
+      setTimeout(() => { win.print(); win.close(); }, 500);
+    }
+
+    function downloadReceipt() {
+      if (!lastReceipt) { alert("No recent transaction receipt found."); return; }
+      const { type, amount, balance, date } = lastReceipt;
+      const win = window.open('', '', 'width=400,height=450');
+      win.document.write(`
+        <html><head><title>Transaction Receipt</title><link href="https://fonts.googleapis.com/css2?family=Quicksand&display=swap" rel="stylesheet" /><style>body{font-family:'Quicksand',sans-serif;background:#fdf5f7;color:#444;padding:25px;text-align:center}h1{color:#8A2BE2;font-weight:bold}p{font-size:1.2em}.highlight{color:#8A2BE2;font-weight:700;font-size:1.25em}button{margin-top:20px;padding:10px 20px;border:none;background-color:#8A2BE2;color:white;cursor:pointer;border-radius:8px;font-size:1em}</style></head>
+          <body><h1>Transaction Receipt</h1><p>Type: <span class="highlight">${type}</span></p><p>Amount: <span class="highlight">₹${amount}</span></p><p>Balance After: <span class="highlight">₹${balance}</span></p><p>Date: ${new Date(date).toLocaleString()}</p><button onclick="window.print()">Print Receipt</button></body></html>`);
+      win.document.close();
+      win.focus();
+    }
+    
+    function startAssistant() {
+      const question = prompt("Ask your AI Assistant anything:");
+      if (!question) return;
+      let answer = "Sorry, I can't answer that now.";
+      const q = question.toLowerCase();
+      if (q.includes("balance")) answer = `Your balance is ₹${account.balance}.`;
+      else if (q.includes("loan")) answer = "You can apply for a loan up to ₹500,000. Use the Loan button.";
+      else if (q.includes("interest") || q.includes("rate")) answer = "The current interest rate for savings is 4% and for fixed deposits, it's up to 7.5%.";
+      else answer = "I'm still learning. For complex queries, please contact our support.";
+      const chatDiv = document.getElementById("ai-chat");
+      chatDiv.innerHTML += `<div>You: ${question}</div><div>Bot: ${answer}</div>`;
+      chatDiv.scrollTop = chatDiv.scrollHeight;
+      speak(answer);
+    }
+
+    function showFDCalculator() {
+      document.getElementById("fd-section").style.display = document.getElementById("fd-section").style.display === "none" ? "block" : "none";
+    }
+
+    function calculateFD() {
+      const type = document.getElementById("fdType").value;
+      const principal = parseFloat(document.getElementById("fdAmount").value);
+      const years = parseFloat(document.getElementById("fdYears").value);
+      const rate = parseFloat(document.getElementById("fdRate").value);
+      if (isNaN(principal) || isNaN(years) || isNaN(rate) || principal <= 0 || years <= 0 || rate <= 0) { alert("Please enter valid positive numbers for all fields."); return; }
+      let maturity;
+      if (type === "FD") { maturity = principal * Math.pow(1 + rate / 100, years); } 
+      else { const n = years * 12; const i = rate / 100 / 12; maturity = principal * ((Math.pow(1 + i, n) - 1) / i); }
+      document.getElementById("fdResult").innerText = `Maturity Amount: ₹${maturity.toFixed(2)}`;
+    }
+
+    // --- **FIXED** showCard function with strict attempt limit ---
+    function showCard() {
+        const card = document.getElementById("card");
+        if (card.style.display === "block") {
+            card.style.display = "none";
+            return;
+        }
+
+        if (account.pinAttempts >= MAX_PIN_ATTEMPTS) {
+            speak("Card access is locked.");
+            alert("Card is locked due to too many failed PIN attempts. Win a game to earn a token and unlock it.");
+            return;
+        }
+
+        const enteredPin = prompt("For security, please re-enter your 4-digit PIN:");
+
+        if (enteredPin === null) return;
+
+        if (enteredPin === account.pin) {
+            document.getElementById("cardName").innerText = account.name;
+            card.style.display = "block";
+            speak("PIN accepted. Showing your virtual card.");
+            account.pinAttempts = 0;
+        } else {
+            account.pinAttempts++;
+            const attemptsLeft = MAX_PIN_ATTEMPTS - account.pinAttempts;
+            if (attemptsLeft > 0) {
+                alert(`Invalid PIN. You have ${attemptsLeft} attempts left.`);
+                speak(`Invalid PIN. ${attemptsLeft} attempts remaining.`);
+            } else {
+                alert("This was your last attempt. The card is now locked. Play a game to win a token and unlock it.");
+                speak("Card locked. Please play a game to unlock.");
+            }
+        }
+        updateAccountData();
+        updateCardButtonState();
+    }
+
+    function updateCardButtonState() {
+        const showCardBtn = document.getElementById('show-card-btn');
+        const useTokenBtn = document.getElementById('use-token-btn');
+        const lockStatus = document.getElementById('card-lock-status');
+
+        if (account.pinAttempts >= MAX_PIN_ATTEMPTS) {
+            showCardBtn.disabled = true;
+            lockStatus.innerText = "Card Locked! Play a game to earn a token.";
+            if (account.hasGameToken) {
+                useTokenBtn.style.display = 'block';
+                lockStatus.innerText = "You have a game token! Use it to unlock your card.";
+            } else {
+                useTokenBtn.style.display = 'none';
+            }
+        } else {
+            showCardBtn.disabled = false;
+            useTokenBtn.style.display = 'none';
+            lockStatus.innerText = "";
+        }
+    }
+
+    function useGameToken() {
+        if (account.hasGameToken) {
+            account.pinAttempts = 0;
+            account.hasGameToken = false;
+            updateAccountData();
+            updateCardButtonState();
+            alert("Token used! Your card is now unlocked.");
+            speak("Card unlocked.");
+        }
+    }
+
+    // This function is called from the game window
+    function earnGameToken() {
+        if (!account.hasGameToken) {
+            account.hasGameToken = true;
+            updateAccountData();
+            // This is crucial to update the main window's UI after winning
+            setTimeout(updateCardButtonState, 100); 
+        }
+    }
+
+    function scanDocument() {
+        const scanner = document.getElementById("scannerAnimation");
+        scanner.style.display = "block";
+        setTimeout(() => { scanner.style.display = "none"; alert("Document scanned successfully!"); }, 3000);
+    }
+
+    function showBarChart() {
+      const container = document.getElementById("barChartContainer");
+      if (container.style.display === "none") { container.style.display = "block"; renderBarChart(); } 
+      else { container.style.display = "none"; }
+    }
+
+    function renderBarChart() {
+        const ctx = document.getElementById('barChart').getContext('2d');
+        const depositTotal = account.transactions.filter(t => t.type === 'Deposit').reduce((sum, t) => sum + t.amount, 0);
+        const withdrawTotal = account.transactions.filter(t => t.type === 'Withdraw' || t.type === 'QR Payment').reduce((sum, t) => sum + t.amount, 0);
+        const loanTotal = account.transactions.filter(t => t.type === 'Loan').reduce((sum, t) => sum + t.amount, 0);
+        const data = { labels: ['Total Deposits', 'Total Withdrawals', 'Total Loans', 'Current Balance'], datasets: [{ label: 'Amount in ₹', data: [depositTotal, withdrawTotal, loanTotal, account.balance], backgroundColor: [ 'rgba(127, 90, 240, 0.8)', 'rgba(240, 90, 90, 0.8)', 'rgba(255, 206, 86, 0.8)', 'rgba(54, 162, 235, 0.8)' ], borderColor: [ 'rgba(127, 90, 240, 1)', 'rgba(240, 90, 90, 1)', 'rgba(255, 206, 86, 1)', 'rgba(54, 162, 235, 1)' ], borderWidth: 1 }] };
+        if (window.barChartInstance) window.barChartInstance.destroy();
+        window.barChartInstance = new Chart(ctx, { type: 'bar', data: data, options: { scales: { y: { beginAtZero: true } }, plugins: { legend: { display: false } } } });
+    }
+
+    function processQRCodePayment(amount) {
+        if (amount > account.balance) { speak("Insufficient funds for this payment."); alert("Payment Failed: Insufficient funds."); return; }
+        account.balance -= amount;
+        const transaction = { type: "QR Payment", amount: amount, date: new Date(), balance: account.balance };
+        account.transactions.push(transaction);
+        lastReceipt = transaction;
+        updateAccountData();
+        if (document.getElementById("barChartContainer").style.display === "block") { renderBarChart(); }
+        speak(`Payment of ₹${amount} successful. Your new balance is ₹${account.balance}.`);
+        alert(`₹${amount} paid successfully via QR code.\nNew balance: ₹${account.balance}`);
+    }
+
+    function scanQRCode() {
+      const amountToPay = prompt("How much do you want to pay?");
+      if (!amountToPay || isNaN(parseFloat(amountToPay)) || parseFloat(amountToPay) <= 0) { alert("Please enter a valid payment amount."); return; }
+      const amount = parseFloat(amountToPay);
+      if (amount > account.balance) { alert(`Insufficient funds. Your balance is only ₹${account.balance}.`); return; }
+      const scannerWindow = window.open('', 'QRScanner', 'width=450,height=550,resizable=yes');
+      const qrData = `upi://pay?pa=bushbank@upi&pn=BushBank&am=${amount}`;
+      const qrApiUrl = `https://api.qrserver.com/v1/create-qr-code/?size=200x200&data=${encodeURIComponent(qrData)}`;
+      scannerWindow.document.write(`
+        <!DOCTYPE html><html lang="en"><head><title>📱 QR Code Scanner</title><meta name="viewport" content="width=device-width, initial-scale=1.0" /><link href="https://fonts.googleapis.com/css2?family=Quicksand&display=swap" rel="stylesheet" /><style>body{font-family:'Quicksand',sans-serif;background:#111;color:#fff;text-align:center;padding:40px 20px;margin:0}h1{color:#00ffff;font-size:26px;margin-bottom:30px;font-weight:bold}#scannerBox{position:relative;width:300px;height:300px;margin:0 auto;border:4px dashed #00ffff;border-radius:15px;overflow:hidden;background:#1a1a1a;display:flex;align-items:center;justify-content:center}#qrImage{width:200px}.scan-line{position:absolute;top:0;left:0;width:100%;height:5px;background:linear-gradient(to right,transparent,#00ffff,transparent);animation:scanMove 2s linear infinite}@keyframes scanMove{0%{top:0}100%{top:100%}}button{margin-top:30px;background-color:#00ffff;border:none;padding:12px 24px;font-size:18px;color:#000;border-radius:8px;cursor:pointer}p{margin-top:20px;font-size:16px;color:#aaa}</style></head>
+          <body><h1>📱 QR Code Scanner</h1><div id="scannerBox"><div class="scan-line"></div><img id="qrImage" src="${qrApiUrl}" alt="QR Code"></div><button onclick="scanQR()">🔍 Scan Now</button><p id="resultText">Waiting to scan for payment of ₹${amount}...</p>
+          <script>function scanQR(){document.getElementById("resultText").innerText="🔍 Verifying QR code...";document.querySelector('.scan-line').style.animationPlayState='running';setTimeout(()=>{if(window.opener&&typeof window.opener.processQRCodePayment==='function'){window.opener.processQRCodePayment(${amount})}document.getElementById("resultText").innerHTML="✅ Payment Processed!";window.close()},2500)}<\/script></body></html>`);
+      scannerWindow.document.close();
+    }
+    
+    function showBalanceQR() {
+        const currentBalance = account.balance;
+        const infoWindow = window.open('', 'BalanceQR', 'width=450,height=500,resizable=yes');
+        const qrText = `Bush Bank Account Holder: ${account.name}. Current Account Balance: ₹${currentBalance}`;
+        const qrApiUrl = `https://api.qrserver.com/v1/create-qr-code/?size=250x250&data=${encodeURIComponent(qrText)}`;
+        infoWindow.document.write(`
+        <!DOCTYPE html><html lang="en"><head><title>📊 Balance Information QR</title><meta name="viewport" content="width=device-width, initial-scale=1.0" /><link href="https://fonts.googleapis.com/css2?family=Quicksand&display=swap" rel="stylesheet" /><style>body{font-family:'Quicksand',sans-serif;background:#f7f3ff;color:#333;text-align:center;padding:40px 20px;margin:0}h1{color:#8A2BE2;font-size:24px;margin-bottom:20px;font-weight:bold}p{font-size:18px;margin-bottom:25px}#qrImage{width:250px;border:5px solid #fff;border-radius:10px;box-shadow:0 4px 15px rgba(0,0,0,0.1)}</style></head>
+          <body><h1>📊 Your Account Balance</h1><p>Scan this QR code to view your current account balance.</p><img id="qrImage" src="${qrApiUrl}" alt="Balance Information QR Code"></body></html>`);
+        infoWindow.document.close();
+    }
+
+    function showGames() {
+      const gameWindow = window.open('', 'GameCenter', 'width=450,height=550,resizable=yes');
+      gameWindow.document.write(`
+        <!DOCTYPE html><html lang="en"><head><title>🎮 Games Center</title><meta name="viewport" content="width=device-width, initial-scale=1.0" /><link href="https://fonts.googleapis.com/css2?family=Quicksand&display=swap" rel="stylesheet" /><style>body{font-family:'Quicksand',sans-serif;background:#e6e6fa;color:#4b0082;text-align:center;padding-top:30px}h1{font-weight:bold;color:#DDA0DD;text-shadow:1px 1px 3px #fff}#game-board{display:grid;grid-template-columns:repeat(3,1fr);gap:10px;width:300px;height:300px;margin:20px auto}.cell{width:90px;height:90px;background-color:#f5eef5;border:2px solid #DDA0DD;border-radius:10px;display:flex;justify-content:center;align-items:center;font-size:3.5em;cursor:pointer;color:#8A2BE2}#status{font-size:1.5em;margin-bottom:15px;font-weight:bold}button{background-color:#DDA0DD;color:white;padding:10px 20px;border:none;border-radius:8px;cursor:pointer;font-size:1.1em}</style></head>
+        <body><h1>Tic-Tac-Toe vs. Computer</h1><div id="status">Your turn (X)</div><div id="game-board"></div><button onclick="restartGame()">Restart Game</button>
+        <script>
+            const statusDiv=document.getElementById('status');let gameActive=!0,gameState=["","","","","","","","",""];const winningConditions=[[0,1,2],[3,4,5],[6,7,8],[0,3,6],[1,4,7],[2,5,8],[0,4,8],[2,4,6]];function checkWin(e){return winningConditions.some(t=>t.every(n=>gameState[n]===e))}function computerMove(){if(!gameActive)return;for(let e=0;e<9;e++)if(""===gameState[e]){if(gameState[e]="O",checkWin("O"))return document.querySelector('[data-cell-index="'+e+'"]').innerHTML="O",void handleResultValidation();gameState[e]=""}for(let e=0;e<9;e++)if(""===gameState[e]){if(gameState[e]="X",checkWin("X"))return gameState[e]="O",document.querySelector('[data-cell-index="'+e+'"]').innerHTML="O",void handleResultValidation();gameState[e]=""}for(const e of[4,0,2,6,8,1,3,5,7])if(""===gameState[e])return gameState[e]="O",document.querySelector('[data-cell-index="'+e+'"]').innerHTML="O",void handleResultValidation()}function handleResultValidation(){if(checkWin("X"))statusDiv.innerHTML="You Won! You've earned a token!",window.opener&&typeof window.opener.earnGameToken=="function"&&window.opener.earnGameToken(),gameActive=!1;else if(checkWin("O"))statusDiv.innerHTML="Computer Wins! Try again.",gameActive=!1;else gameState.includes("")||(statusDiv.innerHTML="Game ended in a draw!",gameActive=!1)}function handleCellClick(e){const t=e.target,n=parseInt(t.getAttribute("data-cell-index"));""===gameState[n]&&gameActive&&"O"!==gameState[n]&&(gameState[n]="X",t.innerHTML="X",handleResultValidation(),gameActive&&(statusDiv.innerHTML="Computer's turn (O)",setTimeout(computerMove,700)))}function restartGame(){gameActive=!0,gameState=["","","","","","","","",""],statusDiv.innerHTML="Your turn (X)",document.querySelectorAll(".cell").forEach(e=>e.innerHTML="")}for(let e=0;e<9;e++){const t=document.createElement("div");t.classList.add("cell"),t.setAttribute("data-cell-index",e),t.addEventListener("click",handleCellClick),document.getElementById("game-board").appendChild(t)}
+        <\/script></body></html>`);
+      gameWindow.document.close();
+    }
+
+    document.addEventListener('DOMContentLoaded', () => {
+      if (localStorage.getItem("bushBankAccount")) {
+        document.getElementById('account-section').style.display = 'none';
+        document.getElementById('login-section').style.display = 'block';
+      } else {
+        document.getElementById('account-section').style.display = 'block';
+        document.getElementById('login-section').style.display = 'none';
+      }
+    });
+
+    const themeToggle = document.getElementById('theme-toggle');
+    const currentTheme = localStorage.getItem('bush_bank_theme');
+    if (currentTheme) { document.body.classList.add(currentTheme); }
+    themeToggle.addEventListener('click', () => {
+        document.body.classList.toggle('light-mode');
+        let theme = document.body.classList.contains('light-mode') ? 'light-mode' : 'dark-mode';
+        localStorage.setItem('bush_bank_theme', theme);
+    });
+  </script>
+</body>
+</html>
